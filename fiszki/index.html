@@ -4,168 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-title" content="Test książki">
+<meta name="description" content="Fiszki z Twoich własnych podręczników.">
 <meta name="theme-color" content="#EEF2F6">
-<title>Test dużej książki</title>
-<style>
-@font-face{font-family:Gabarito;font-weight:500;src:url(gabarito-latin-ext-500-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
-@font-face{font-family:Gabarito;font-weight:500;src:url(gabarito-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:Gabarito;font-weight:700;src:url(gabarito-latin-ext-700-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
-@font-face{font-family:Gabarito;font-weight:700;src:url(gabarito-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:Gabarito;font-weight:900;src:url(gabarito-latin-ext-900-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
-@font-face{font-family:Gabarito;font-weight:900;src:url(gabarito-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:#EEF2F6;color:#1E2636;font:500 20px/1.4 Gabarito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-main{display:flex;flex-wrap:wrap;gap:36px;max-width:1240px;margin:0 auto;padding:max(32px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) 48px max(28px,env(safe-area-inset-left))}
-.side{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:22px}
-.view{flex:2 1 520px;min-width:0}
-h1{margin:0;font-size:48px;line-height:.98;font-weight:900;letter-spacing:-1.5px}
-p{margin:0}
-button,.pick{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 24px;border:0;background:#fff;color:inherit;font:700 20px/1.2 Gabarito,system-ui,sans-serif;cursor:pointer}
-.main{background:#3F5F8A;color:#fff;min-height:68px;font-size:23px}
-.pick{position:relative;overflow:hidden}
-.pick input{position:absolute;inset:0;opacity:0;font-size:100px;cursor:pointer}
-button:focus-visible,.pick:focus-within,input:focus-visible{outline:3px solid #3F5F8A;outline-offset:3px}
-button:disabled,.pick.off{opacity:.45;pointer-events:none}
-.bar{height:8px;background:#D3DBE4}
-.bar i{display:block;height:8px;width:0;background:#3F5F8A}
-.msg{padding:18px 20px;background:#EBD5D9;font-weight:700}
-dl{margin:0;display:grid;gap:2px}
-dl div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-top:2px solid #DCE3EB}
-dt{font-weight:500}dd{margin:0;font-weight:700;text-align:right}
-.nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
-.nav input{width:104px;height:56px;border:0;background:#fff;font:700 22px Gabarito,sans-serif;color:inherit;text-align:center}
-.sheet{position:relative;background:#fff;min-height:420px}
-.sheet canvas{display:block;width:100%;height:auto}
-.sheet b{position:absolute;background:#F3DC8E;mix-blend-mode:multiply}
-.empty{display:grid;place-items:center;min-height:420px;padding:32px;text-align:center;font-weight:700;font-size:24px}
-</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fiszki">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="icon" href="ikona-180.png">
+<title>Fiszki</title>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main>
-<section class="side">
-<h1>Test dużej książki</h1>
-<p id="intro">Wybierz największą książkę, jaką masz. Książka zostaje na Twoim iPadzie i nigdzie nie jest wysyłana.</p>
-<label class="pick main" id="pickWrap"><span id="pickText">Wybierz książkę</span><input id="pick" type="file" accept="application/pdf,.pdf"></label>
-<p id="cloud">Jeśli książka jest w iCloud, najpierw otwórz ją raz w aplikacji Pliki, żeby się pobrała.</p>
-<div id="saving" hidden>
-<p id="savingText" style="font-weight:700;margin-bottom:10px" aria-live="polite"></p>
-<div class="bar"><i id="fill"></i></div>
-<p style="margin-top:10px">Nie zamykaj tej strony. Możesz już przeglądać książkę.</p>
-</div>
-<p class="msg" id="msg" role="alert" hidden></p>
-<dl id="results"></dl>
-<div style="display:flex;flex-wrap:wrap;gap:10px">
-<button id="copy" hidden>Skopiuj wynik</button>
-<button id="remove" hidden>Usuń książkę z testu</button>
-</div>
-</section>
-<section class="view" aria-label="Książka">
-<div class="nav" id="nav" hidden>
-<button id="prev" aria-label="Poprzednia strona"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><path d="M17 2 6 13l11 11" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
-<input id="page" inputmode="numeric" value="1" aria-label="Numer strony">
-<span id="of"></span>
-<button id="next" aria-label="Następna strona"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 26 26"><path d="m9 2 11 11L9 24" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
-<button id="mark">Zaznacz zdanie</button>
-</div>
-<div class="sheet" id="sheet"><div class="empty" id="empty">Tu pojawi się strona z książki</div><canvas id="canvas" hidden></canvas></div>
-</section>
-</main>
-<script type="module">
-const $ = (id) => document.getElementById(id);
-const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-const wait = new Map(); let id = 0;
-const ask = (job, data = {}) => new Promise((ok, no) => { wait.set(++id, { ok, no }); w.postMessage({ id, job, ...data }); });
-const gb = (b) => b >= 1e9 ? (b / 1e9).toFixed(2).replace('.', ',') + ' GB' : Math.max(.1, b / 1e6).toFixed(1).replace('.', ',') + ' MB';
-const time = (ms) => ms < 60000 ? (ms / 1000).toFixed(1).replace('.', ',') + ' s' : Math.floor(ms / 60000) + ' min ' + Math.round(ms % 60000 / 1000) + ' s';
-const results = new Map();
-function set(k, v) { results.set(k, v); $('results').replaceChildren(...[...results].map(([a, b]) => { const d = document.createElement('div'), t = document.createElement('dt'), e = document.createElement('dd'); t.textContent = a; e.textContent = b; d.append(t, e); return d; })); $('copy').hidden = false; }
-function fail(t) { $('msg').textContent = t; $('msg').hidden = !t; }
-let pages = 0, cur = 1, last = null, showMark = false, busy = false, queued = null, slow = 0, t0 = 0, lock = null, saving = false;
-
-w.onmessage = ({ data }) => {
-  if (data.type === 'progress') {
-    const p = data.at / data.size;
-    $('fill').style.width = (p * 100).toFixed(1) + '%';
-    $('savingText').textContent = 'Zapisuję na iPadzie: ' + Math.floor(p * 100) + '% (' + gb(data.at) + ' z ' + gb(data.size) + ')';
-    return;
-  }
-  const q = wait.get(data.id); wait.delete(data.id);
-  data.error ? q.no(new Error(data.error)) : q.ok(data.out);
-};
-w.onerror = (e) => { fail('Test się zatrzymał: ' + (e.message || 'przeglądarka nie uruchomiła czytnika') + '.'); };
-
-function drawMarks() {
-  document.querySelectorAll('.sheet b').forEach((x) => x.remove());
-  if (!showMark || !last) return;
-  for (const [x, y, a, b] of last.marks) { const m = document.createElement('b'); m.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${a * 100}%;height:${b * 100}%`; $('sheet').append(m); }
-}
-async function go(n) {
-  n = Math.min(pages, Math.max(1, Math.round(n) || cur));
-  if (busy) { queued = n; return; }
-  busy = true;
-  try {
-    const r = await ask('render', { n, width: Math.min(1600, Math.round($('sheet').clientWidth * Math.min(2, devicePixelRatio || 1))) });
-    cur = n; last = r;
-    const c = $('canvas'); c.width = r.w; c.height = r.h; c.getContext('2d').putImageData(new ImageData(r.px, r.w, r.h), 0, 0);
-    last.px = null; c.hidden = false; $('empty').hidden = true; $('page').value = n;
-    slow = Math.max(slow, r.ms);
-    set('Strona ' + '(ostatnia)', n + ' z ' + pages + ', ' + time(r.ms));
-    set('Najwolniejsza strona', time(slow));
-    set('Tekst na stronie', r.chars > 20 ? 'tak, ' + r.chars + ' znaków' : 'brak, to skan albo ilustracja');
-    $('mark').disabled = !r.marks.length; drawMarks(); fail('');
-  } catch (e) { fail(e.message); }
-  busy = false;
-  if (queued !== null) { const q = queued; queued = null; go(q); }
-}
-function opened(o) { pages = o.pages; $('of').textContent = 'z ' + pages; $('nav').hidden = false; $('pickText').textContent = 'Wybierz inną książkę'; $('pickWrap').classList.remove('main'); $('cloud').hidden = true; }
-async function awake(on) { try { if (on) lock = await navigator.wakeLock.request('screen'); else { await lock?.release(); lock = null; } } catch {} }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && saving) awake(true); });
-
-$('pick').onchange = async () => {
-  const file = $('pick').files[0]; if (!file) return;
-  results.clear(); slow = 0; fail(''); showMark = false; $('remove').hidden = true;
-  $('pickWrap').classList.add('off'); $('pickText').textContent = 'Otwieram książkę';
-  t0 = performance.now();
-  set('Książka', gb(file.size));
-  try { navigator.storage.persist?.().catch(() => {}); } catch {}
-  try {
-    opened(await ask('openFile', { file }));
-    set('Otwarta', 'tak, po ' + time(performance.now() - t0));
-    await go(1);
-  } catch (e) { fail(e.message); $('pickText').textContent = 'Wybierz książkę'; $('pickWrap').classList.remove('off'); return; }
-  saving = true; awake(true); $('saving').hidden = false; $('savingText').textContent = 'Zapisuję na iPadzie';
-  try {
-    const s = await ask('save', { file });
-    set('Zapisana na iPadzie', 'tak, w ' + time(s.ms));
-    opened(await ask('openSaved')); await go(cur);
-    $('intro').textContent = 'Gotowe. Teraz zamknij stronę całkiem i otwórz ją jeszcze raz. Książka powinna nadal tu być.';
-    $('remove').hidden = false;
-  } catch (e) { set('Zapisana na iPadzie', 'nie'); fail(e.message); }
-  saving = false; awake(false); $('saving').hidden = true; $('pickWrap').classList.remove('off'); $('pick').value = '';
-};
-$('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
-$('page').onchange = () => go(Number($('page').value)); $('page').onfocus = () => $('page').select();
-$('mark').onclick = () => { showMark = !showMark; drawMarks(); if (showMark) set('Zaznaczanie zdania', 'działa'); $('mark').textContent = showMark ? 'Ukryj zaznaczenie' : 'Zaznacz zdanie'; };
-$('remove').onclick = async () => { if (!confirm('Usunąć kopię książki z tego testu? Oryginał w Plikach zostaje.')) return; await ask('remove'); location.reload(); };
-$('copy').onclick = async () => {
-  const text = [...results].map(([a, b]) => a + ': ' + b).join('\n') + ($('msg').hidden ? '' : '\nBłąd: ' + $('msg').textContent) + '\n' + navigator.userAgent;
-  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Skopiowano'; } catch { prompt('Skopiuj ten tekst', text); }
-  setTimeout(() => { $('copy').textContent = 'Skopiuj wynik'; }, 2000);
-};
-navigator.serviceWorker?.register('sw.js').catch(() => {});
-(async () => {
-  if (!navigator.storage?.getDirectory) return fail('Ta przeglądarka jest za stara do testu. Zaktualizuj iPadOS i otwórz stronę w Safari.');
-  const s = await ask('saved').catch(() => null);
-  if (!s) return;
-  try {
-    const t = performance.now(); opened(await ask('openSaved'));
-    set('Książka', gb(s.size)); set('Po ponownym otwarciu', 'nadal jest, otwarta w ' + time(performance.now() - t));
-    $('intro').textContent = 'Książka została na iPadzie. Przejdź do kilku stron z różnych miejsc i skopiuj wynik.';
-    $('remove').hidden = false; await go(1);
-  } catch (e) { fail(e.message); }
-})();
-</script>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
 </body>
 </html>
