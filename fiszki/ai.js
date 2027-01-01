@@ -67,6 +67,7 @@ export async function makeCards(key, pages, signal) {
     if (r.status === 404 && model < MODELS.length - 1) { model++; continue; }
     if (r.status === 400 && /api key/i.test(msg)) throw new AiError('Klucz AI nie działa. Sprawdź go w ustawieniach.', true);
     if (r.status === 400 && format < FORMATS.length - 1) { format++; continue; }
+    if (r.status === 402) throw new AiError('Skończyły się środki na koncie Gemini.', true);
     if (r.status === 401 || r.status === 403) throw new AiError('Klucz AI nie ma dostępu. Sprawdź go w ustawieniach.', true);
     if ((r.status === 429 || r.status >= 500) && tries < waits.length) { await sleep(waits[tries++], signal); continue; }
     if (r.status === 429) throw new AiError(/prepay|credit|billing|balance/i.test(msg) ? 'Skończyły się środki na koncie Gemini.' : 'Limit AI na teraz się skończył. Spróbuj za kilka minut.', true);
